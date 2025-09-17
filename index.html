@@ -1,0 +1,967 @@
+  <!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toko Bunga - Manajemen Penjualan</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #e91e63;
+            --secondary-color: #f8bbd0;
+            --accent-color: #c2185b;
+        }
+        
+        body {
+            background-color: #f9f9f9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar {
+            background-color: var(--primary-color);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--accent-color);
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--accent-color);
+            border-color: var(--primary-color);
+        }
+        
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .flower-image {
+            height: 200px;
+            object-fit: cover;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+        }
+        
+        .sidebar {
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+        }
+        
+        .stat-card {
+            text-align: center;
+            padding: 15px;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .table-responsive {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .action-buttons .btn {
+            margin-right: 5px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-flower1 me-2"></i>Toko Bunga Indah
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" id="tabBunga">Data Bunga</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="tabPenjualan">Data Penjualan</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="sidebar">
+                    <h5>Statistik Toko</h5>
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalBunga">0</div>
+                        <div class="stat-label">Total Jenis Bunga</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalPenjualan">0</div>
+                        <div class="stat-label">Total Penjualan</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="stokTersedia">0</div>
+                        <div class="stat-label">Stok Tersedia</div>
+                    </div>
+                </div>
+
+                <!-- Form Input Bunga -->
+                <div class="sidebar mt-4" id="formBunga">
+                    <h5 id="formBungaTitle">Tambah Bunga Baru</h5>
+                    <form id="bungaForm">
+                        <input type="hidden" id="bungaId">
+                        <div class="mb-3">
+                            <label for="namaBunga" class="form-label">Nama Bunga</label>
+                            <input type="text" class="form-control" id="namaBunga" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="hargaBunga" class="form-label">Harga (Rp)</label>
+                            <input type="number" class="form-control" id="hargaBunga" min="0" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="stokBunga" class="form-label">Stok</label>
+                            <input type="number" class="form-control" id="stokBunga" min="0" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Simpan Bunga</button>
+                        <button type="button" class="btn btn-secondary w-100 mt-2" id="batalEditBunga" style="display: none;">Batal Edit</button>
+                    </form>
+                </div>
+
+                <!-- Form Input Penjualan -->
+                <div class="sidebar mt-4" id="formPenjualan" style="display: none;">
+                    <h5 id="formPenjualanTitle">Tambah Penjualan Baru</h5>
+                    <form id="penjualanForm">
+                        <input type="hidden" id="penjualanId">
+                        <div class="mb-3">
+                            <label for="bungaDijual" class="form-label">Pilih Bunga</label>
+                            <select class="form-select" id="bungaDijual" required>
+                                <option value="">-- Pilih Bunga --</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="jumlahDijual" class="form-label">Jumlah</label>
+                            <input type="number" class="form-control" id="jumlahDijual" min="1" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="totalHarga" class="form-label">Total Harga (Rp)</label>
+                            <input type="number" class="form-control" id="totalHarga" readonly>
+                        </div>
+                        <div class="mb-3">
+                            <label for="tanggalPenjualan" class="form-label">Tanggal Penjualan</label>
+                            <input type="date" class="form-control" id="tanggalPenjualan" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Simpan Penjualan</button>
+                        <button type="button" class="btn btn-secondary w-100 mt-2" id="batalEditPenjualan" style="display: none;">Batal Edit</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-md-9">
+                <!-- Daftar Bunga -->
+                <div class="card mb-4" id="daftarBungaSection">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5>Daftar Bunga</h5>
+                        <button class="btn btn-sm btn-outline-secondary" id="refreshBunga">
+                            <i class="bi bi-arrow-clockwise"></i> Refresh
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Nama Bunga</th>
+                                        <th>Harga</th>
+                                        <th>Stok</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="daftarBunga">
+                                    <!-- Data bunga akan dimuat di sini -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Daftar Penjualan -->
+                <div class="card mb-4" id="daftarPenjualanSection" style="display: none;">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5>Daftar Penjualan</h5>
+                        <button class="btn btn-sm btn-outline-secondary" id="refreshPenjualan">
+                            <i class="bi bi-arrow-clockwise"></i> Refresh
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Tanggal</th>
+                                        <th>Nama Bunga</th>
+                                        <th>Jumlah</th>
+                                        <th>Total Harga</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="daftarPenjualan">
+                                    <!-- Data penjualan akan dimuat di sini -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Hapus -->
+    <div class="modal fade" id="hapusModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Konfirmasi Hapus</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Apakah Anda yakin ingin menghapus data ini?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-danger" id="confirmDelete">Hapus</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="module">
+        // Import Firebase functions
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.4.0/firebase-app.js'
+        import {
+            getFirestore,
+            collection,
+            doc,
+            getDocs,
+            getDoc,
+            addDoc,
+            deleteDoc,
+            updateDoc,
+            query,
+            orderBy,
+            onSnapshot
+        } from 'https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore.js'
+
+        // Konfigurasi Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyBoQovSZfN-IWxwE6SNigeVFl7EyoGo6I8",
+            authDomain: "insan-cemerlang-bf3bc.firebaseapp.com",
+            projectId: "insan-cemerlang-bf3bc",
+            storageBucket: "insan-cemerlang-bf3bc.appspot.com",
+            messagingSenderId: "97027282334",
+            appId: "1:97027282334:web:f8b63d43a947098d3df28f",
+            measurementId: "G-TJFSY9D8R1"
+        };
+
+        // Inisialisasi Firebase
+        const app = initializeApp(firebaseConfig)
+        const basisdata = getFirestore(app)
+
+        // Referensi koleksi
+        const koleksiBunga = collection(basisdata, "bunga")
+        const koleksiPenjualan = collection(basisdata, "penjualan")
+
+        // Fungsi untuk mengambil daftar bunga
+        export async function ambilDaftarBunga() {
+            const kueri = query(koleksiBunga, orderBy("nama"))
+            
+            try {
+                const cuplikanKueri = await getDocs(kueri)
+                const hasilKueri = cuplikanKueri.docs.map((dokumen) => ({
+                    id: dokumen.id,
+                    nama: dokumen.data().nama,
+                    harga: dokumen.data().harga,
+                    stok: dokumen.data().stok
+                }))
+                
+                return hasilKueri
+            } catch (error) {
+                console.error("Gagal mengambil daftar bunga:", error)
+                return []
+            }
+        }
+
+        // Fungsi untuk mengambil daftar penjualan
+        export async function ambilDaftarPenjualan() {
+            const kueri = query(koleksiPenjualan, orderBy("tanggal", "desc"))
+            
+            try {
+                const cuplikanKueri = await getDocs(kueri)
+                const hasilKueri = cuplikanKueri.docs.map((dokumen) => ({
+                    id: dokumen.id,
+                    idBunga: dokumen.data().idBunga,
+                    namaBunga: dokumen.data().namaBunga,
+                    jumlah: dokumen.data().jumlah,
+                    totalHarga: dokumen.data().totalHarga,
+                    tanggal: dokumen.data().tanggal.toDate()
+                }))
+                
+                return hasilKueri
+            } catch (error) {
+                console.error("Gagal mengambil daftar penjualan:", error)
+                return []
+            }
+        }
+
+        // Fungsi untuk menambahkan bunga baru
+        export async function tambahBunga(nama, harga, stok) {
+            try {
+                await addDoc(koleksiBunga, {
+                    nama: nama,
+                    harga: parseInt(harga),
+                    stok: parseInt(stok)
+                })
+                
+                console.log("Berhasil menambahkan bunga")
+                return true
+            } catch (error) {
+                console.error("Gagal menambahkan bunga:", error)
+                return false
+            }
+        }
+
+        // Fungsi untuk mengedit bunga
+        export async function editBunga(id, nama, harga, stok) {
+            try {
+                const refDokumen = doc(basisdata, "bunga", id)
+                await updateDoc(refDokumen, {
+                    nama: nama,
+                    harga: parseInt(harga),
+                    stok: parseInt(stok)
+                })
+                
+                console.log("Berhasil mengedit bunga")
+                return true
+            } catch (error) {
+                console.error("Gagal mengedit bunga:", error)
+                return false
+            }
+        }
+
+        // Fungsi untuk menghapus bunga
+        export async function hapusBunga(id) {
+            try {
+                const refDokumen = doc(basisdata, "bunga", id)
+                await deleteDoc(refDokumen)
+                
+                console.log("Berhasil menghapus bunga")
+                return true
+            } catch (error) {
+                console.error("Gagal menghapus bunga:", error)
+                return false
+            }
+        }
+
+        // Fungsi untuk menambahkan penjualan baru
+        export async function tambahPenjualan(idBunga, namaBunga, jumlah, totalHarga, tanggal) {
+            try {
+                // Kurangi stok bunga
+                const refBunga = doc(basisdata, "bunga", idBunga)
+                const dataBunga = await getDoc(refBunga)
+                
+                if (dataBunga.exists()) {
+                    const stokBaru = dataBunga.data().stok - parseInt(jumlah)
+                    
+                    if (stokBaru < 0) {
+                        alert("Stok tidak mencukupi!")
+                        return false
+                    }
+                    
+                    await updateDoc(refBunga, {
+                        stok: stokBaru
+                    })
+                }
+                
+                // Tambahkan penjualan
+                await addDoc(koleksiPenjualan, {
+                    idBunga: idBunga,
+                    namaBunga: namaBunga,
+                    jumlah: parseInt(jumlah),
+                    totalHarga: parseInt(totalHarga),
+                    tanggal: new Date(tanggal)
+                })
+                
+                console.log("Berhasil menambahkan penjualan")
+                return true
+            } catch (error) {
+                console.error("Gagal menambahkan penjualan:", error)
+                return false
+            }
+        }
+
+        // Fungsi untuk mengedit penjualan
+        export async function editPenjualan(id, idBungaLama, idBungaBaru, namaBunga, jumlah, totalHarga, tanggal) {
+            try {
+                const refDokumen = doc(basisdata, "penjualan", id)
+                
+                // Jika bunga yang dijual berubah, perlu penyesuaian stok
+                if (idBungaLama !== idBungaBaru) {
+                    // Kembalikan stok ke bunga lama
+                    const refBungaLama = doc(basisdata, "bunga", idBungaLama)
+                    const dataBungaLama = await getDoc(refBungaLama)
+                    
+                    if (dataBungaLama.exists()) {
+                        const stokBungaLama = dataBungaLama.data().stok + parseInt(jumlah)
+                        await updateDoc(refBungaLama, {
+                            stok: stokBungaLama
+                        })
+                    }
+                    
+                    // Kurangi stok dari bunga baru
+                    const refBungaBaru = doc(basisdata, "bunga", idBungaBaru)
+                    const dataBungaBaru = await getDoc(refBungaBaru)
+                    
+                    if (dataBungaBaru.exists()) {
+                        const stokBungaBaru = dataBungaBaru.data().stok - parseInt(jumlah)
+                        
+                        if (stokBungaBaru < 0) {
+                            alert("Stok tidak mencukupi!")
+                            return false
+                        }
+                        
+                        await updateDoc(refBungaBaru, {
+                            stok: stokBungaBaru
+                        })
+                    }
+                }
+                
+                // Update data penjualan
+                await updateDoc(refDokumen, {
+                    idBunga: idBungaBaru,
+                    namaBunga: namaBunga,
+                    jumlah: parseInt(jumlah),
+                    totalHarga: parseInt(totalHarga),
+                    tanggal: new Date(tanggal)
+                })
+                
+                console.log("Berhasil mengedit penjualan")
+                return true
+            } catch (error) {
+                console.error("Gagal mengedit penjualan:", error)
+                return false
+            }
+        }
+
+        // Fungsi untuk menghapus penjualan
+        export async function hapusPenjualan(id, idBunga, jumlah) {
+            try {
+                // Kembalikan stok bunga
+                const refBunga = doc(basisdata, "bunga", idBunga)
+                const dataBunga = await getDoc(refBunga)
+                
+                if (dataBunga.exists()) {
+                    const stokBaru = dataBunga.data().stok + parseInt(jumlah)
+                    await updateDoc(refBunga, {
+                        stok: stokBaru
+                    })
+                }
+                
+                // Hapus penjualan
+                const refDokumen = doc(basisdata, "penjualan", id)
+                await deleteDoc(refDokumen)
+                
+                console.log("Berhasil menghapus penjualan")
+                return true
+            } catch (error) {
+                console.error("Gagal menghapus penjualan:", error)
+                return fals
+
+
+                console.log("Berhasil menghapus penjualan")
+                return true
+            } catch (error) {
+                console.error("Gagal menghapus penjualan:", error)
+                return false
+            }
+        }
+
+        // Fungsi untuk memuat dan menampilkan daftar bunga
+        async function muatDanTampilkanBunga() {
+
+
+                console.log("Berhasil menghapus penjualan")
+                return true
+            } catch (error) {
+                console.error("Gagal menghapus penjualan:", error)
+                return false
+            }
+        }
+
+        // Fungsi untuk memuat dan menampilkan daftar bunga
+        async function muatDanTampilkanBunga() {
+                    await deleteDoc(refDokumen)
+                
+                console.log("Berhasil menghapus bunga")
+                return true
+            } catch (error) {
+                console.error("Gagal menghapus bunga:", error)
+                return false
+            }
+        }
+
+        // Fungsi untuk menambahkan penjualan baru
+        export async function tambahPenjualan(idBunga, namaBunga, jumlah, totalHarga, tanggal) {
+            try {
+                // Kurangi stok bunga
+                const refBunga = doc(basisdata, "bunga", idBunga)
+                const dataBunga = await getDoc(refBunga)
+                
+                if (dataBunga.exists()) {
+                    const stokBaru = dataBunga.data().stok - parseInt(jumlah)
+                    
+                    if (stokBaru < 0) {
+                        alert("Stok tidak mencukupi!")
+                        return false
+                    }
+                    
+                    await updateDoc(refBunga, {
+                        stok: stokBaru
+                    })
+                }
+                
+                // Tambahkan penjualan
+                await addDoc(koleksiPenjualan, {
+                    idBunga: idBunga,
+                    namaBunga: namaBunga,
+                    jumlah: parseInt(jumlah),
+                    totalHarga: parseInt(totalHarga),
+                    tanggal: new Date(tanggal)
+                })
+                
+                console.log("Berhasil menambahkan penjualan")
+                return true
+            } catch (error) {
+                console.error("Gagal menambahkan penjualan:", error)
+                return false
+            }
+        }
+
+        // Fungsi untuk mengedit penjualan
+        export async function editPenjualan(id, idBungaLama, idBungaBaru, namaBunga, jumlah, totalHarga, tanggal) {
+            try {
+                const refDokumen = doc(basisdata, "penjualan", id)
+                
+                // Jika bunga yang dijual berubah, perlu penyesuaian stok
+                if (idBungaLama !== idBungaBaru) {
+                    // Kembalikan stok ke bunga lama
+                    const refBungaLama = doc(basisdata, "bunga", idBungaLama)
+                    const dataBungaLama = await getDoc(refBungaLama)
+                    
+                    if (dataBungaLama.exists()) {
+                        const stokBungaLama = dataBungaLama.data().stok + parseInt(jumlah)
+                        await updateDoc(refBungaLama, {
+                            stok: stokBungaLama
+                        })
+                    }
+                    
+                    // Kurangi stok dari bunga baru
+                    const refBungaBaru = doc(basisdata, "bunga", idBungaBaru)
+                    const dataBungaBaru = await getDoc(refBungaBaru)
+                    
+                    if (dataBungaBaru.exists()) {
+                        const stokBungaBaru = dataBungaBaru.data().stok - parseInt(jumlah)
+                        
+                        if (stokBungaBaru < 0) {
+                            alert("Stok tidak mencukupi!")
+                            return false
+                        }
+                        
+                        await updateDoc(refBungaBaru, {
+                            stok: stokBungaBaru
+                        })
+                    }
+                }
+                
+                // Update data penjualan
+                await updateDoc(refDokumen, {
+                    idBunga: idBungaBaru,
+                    namaBunga: namaBunga,
+                    jumlah: parseInt(jumlah),
+                    totalHarga: parseInt(totalHarga),
+                    tanggal: new Date(tanggal)
+                })
+                
+                console.log("Berhasil mengedit penjualan")
+                return true
+            } catch (error) {
+                console.error("Gagal mengedit penjualan:", error)
+                return false
+            }
+        }
+
+        // Fungsi untuk menghapus penjualan
+        export async function hapusPenjualan(id, idBunga, jumlah) {
+            try {
+                // Kembalikan stok bunga
+                const refBunga = doc(basisdata, "bunga", idBunga)
+                const dataBunga = await getDoc(refBunga)
+                
+                if (dataBunga.exists()) {
+                    const stokBaru = dataBunga.data().stok + parseInt(jumlah)
+                    await updateDoc(refBunga, {
+                        stok: stokBaru
+                    })
+                }
+                
+                // Hapus penjualan
+                const refDokumen = doc(basisdata, "penjualan", id)
+                await deleteDoc(refDokumen)
+                
+                console.log("Berhasil menghapus penjualan")
+                return true
+            } catch (error) {
+                console.error("Gagal menghapus penjualan:", error)
+                return false
+            }
+        }
+
+        // Fungsi untuk memuat dan menampilkan daftar bunga
+        async function muatDanTampilkanBunga() {
+            const daftarBunga = await ambilDaftarBunga()
+            const tabelBunga = document.getElementById('daftarBunga')
+            tabelBunga.innerHTML = ''
+            
+            let totalStok = 0
+            
+            daftarBunga.forEach(bunga => {
+                totalStok += bunga.stok
+                
+                const baris = document.createElement('tr')
+                baris.innerHTML = `
+                    <td>${bunga.nama}</td>
+                    <td>Rp ${bunga.harga.toLocaleString('id-ID')}</td>
+                    <td>${bunga.stok}</td>
+                    <td class="action-buttons">
+                        <button class="btn btn-sm btn-warning edit-bunga" data-id="${bunga.id}" data-nama="${bunga.nama}" data-harga="${bunga.harga}" data-stok="${bunga.stok}">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger hapus-bunga" data-id="${bunga.id}" data-nama="${bunga.nama}">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                `
+                tabelBunga.appendChild(baris)
+            })
+            
+            document.getElementById('totalBunga').textContent = daftarBunga.length
+            document.getElementById('stokTersedia').textContent = totalStok
+            
+            // Isi dropdown bunga untuk form penjualan
+            const dropdownBunga = document.getElementById('bungaDijual')
+            dropdownBunga.innerHTML = '<option value="">-- Pilih Bunga --</option>'
+            
+            daftarBunga.forEach(bunga => {
+                if (bunga.stok > 0) {
+                    const option = document.createElement('option')
+                    option.value = bunga.id
+                    option.textContent = `${bunga.nama} (Stok: ${bunga.stok})`
+                    option.setAttribute('data-harga', bunga.harga)
+                    dropdownBunga.appendChild(option)
+                }
+            })
+        }
+
+        // Fungsi untuk memuat dan menampilkan daftar penjualan
+        async function muatDanTampilkanPenjualan() {
+            const daftarPenjualan = await ambilDaftarPenjualan()
+            const tabelPenjualan = document.getElementById('daftarPenjualan')
+            tabelPenjualan.innerHTML = ''
+            
+            let totalPenjualan = 0
+            
+            daftarPenjualan.forEach(penjualan => {
+                totalPenjualan += penjualan.totalHarga
+                
+                const tanggal = penjualan.tanggal.toLocaleDateString('id-ID')
+                
+                const baris = document.createElement('tr')
+                baris.innerHTML = `
+                    <td>${tanggal}</td>
+                    <td>${penjualan.namaBunga}</td>
+                    <td>${penjualan.jumlah}</td>
+                    <td>Rp ${penjualan.totalHarga.toLocaleString('id-ID')}</td>
+                    <td class="action-buttons">
+                        <button class="btn btn-sm btn-warning edit-penjualan" data-id="${penjualan.id}" data-idbunga="${penjualan.idBunga}" data-jumlah="${penjualan.jumlah}" data-total="${penjualan.totalHarga}" data-tanggal="${penjualan.tanggal.toISOString().split('T')[0]}">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger hapus-penjualan" data-id="${penjualan.id}" data-idbunga="${penjualan.idBunga}" data-jumlah="${penjualan.jumlah}" data-bunga="${penjualan.namaBunga}">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                `
+                tabelPenjualan.appendChild(baris)
+            })
+            
+            document.getElementById('totalPenjualan').textContent = daftarPenjualan.length
+        }
+
+        // Fungsi untuk menghitung total harga berdasarkan jumlah dan harga bunga
+        function hitungTotalHarga() {
+            const dropdownBunga = document.getElementById('bungaDijual')
+            const jumlahDijual = document.getElementById('jumlahDijual')
+            const totalHarga = document.getElementById('totalHarga')
+            
+            if (dropdownBunga.value && jumlahDijual.value) {
+                const hargaBunga = parseInt(dropdownBunga.options[dropdownBunga.selectedIndex].getAttribute('data-harga'))
+                const jumlah = parseInt(jumlahDijual.value)
+                totalHarga.value = hargaBunga * jumlah
+            } else {
+                totalHarga.value = ''
+            }
+        }
+
+        // Inisialisasi aplikasi setelah halaman dimuat
+        document.addEventListener('DOMContentLoaded', function() {
+            // Muat data awal
+            muatDanTampilkanBunga()
+            muatDanTampilkanPenjualan()
+            
+            // Event listener untuk tab
+            document.getElementById('tabBunga').addEventListener('click', function() {
+                document.getElementById('tabBunga').classList.add('active')
+                document.getElementById('tabPenjualan').classList.remove('active')
+                document.getElementById('daftarBungaSection').style.display = 'block'
+                document.getElementById('daftarPenjualanSection').style.display = 'none'
+                document.getElementById('formBunga').style.display = 'block'
+                document.getElementById('formPenjualan').style.display = 'none'
+            })
+            
+            document.getElementById('tabPenjualan').addEventListener('click', function() {
+                document.getElementById('tabBunga').classList.remove('active')
+                document.getElementById('tabPenjualan').classList.add('active')
+                document.getElementById('daftarBungaSection').style.display = 'none'
+                document.getElementById('daftarPenjualanSection').style.display = 'block'
+                document.getElementById('formBunga').style.display = 'none'
+                document.getElementById('formPenjualan').style.display = 'block'
+            })
+            
+            // Event listener untuk refresh
+            document.getElementById('refreshBunga').addEventListener('click', muatDanTampilkanBunga)
+            document.getElementById('refreshPenjualan').addEventListener('click', muatDanTampilkanPenjualan)
+            
+            // Event listener untuk form bunga
+            document.getElementById('bungaForm').addEventListener('submit', async function(e) {
+                e.preventDefault()
+                
+                const id = document.getElementById('bungaId').value
+                const nama = document.getElementById('namaBunga').value
+                const harga = document.getElementById('hargaBunga').value
+                const stok = document.getElementById('stokBunga').value
+                
+                if (!nama || !harga || !stok) {
+                    alert('Harap isi semua field!')
+                    return
+                }
+                
+                let berhasil
+                
+                if (id) {
+                    // Edit bunga
+                    berhasil = await editBunga(id, nama, harga, stok)
+                } else {
+                    // Tambah bunga baru
+                    berhasil = await tambahBunga(nama, harga, stok)
+                }
+                
+                if (berhasil) {
+                    // Reset form
+                    document.getElementById('bungaForm').reset()
+                    document.getElementById('bungaId').value = ''
+                    document.getElementById('formBungaTitle').textContent = 'Tambah Bunga Baru'
+                    document.getElementById('batalEditBunga').style.display = 'none'
+                    
+                    // Muat ulang data
+                    muatDanTampilkanBunga()
+                } else {
+                    alert('Terjadi kesalahan saat menyimpan data.')
+                }
+            })
+            
+            // Event listener untuk batal edit bunga
+            document.getElementById('batalEditBunga').addEventListener('click', function() {
+                document.getElementById('bungaForm').reset()
+                document.getElementById('bungaId').value = ''
+                document.getElementById('formBungaTitle').textContent = 'Tambah Bunga Baru'
+                this.style.display = 'none'
+            })
+            
+            // Event listener untuk form penjualan
+            document.getElementById('penjualanForm').addEventListener('submit', async function(e) {
+                e.preventDefault()
+                
+                const id = document.getElementById('penjualanId').value
+                const idBunga = document.getElementById('bungaDijual').value
+                const jumlah = document.getElementById('jumlahDijual').value
+                const totalHarga = document.getElementById('totalHarga').value
+                const tanggal = document.getElementById('tanggalPenjualan').value
+                
+                if (!idBunga || !jumlah || !totalHarga || !tanggal) {
+                    alert('Harap isi semua field!')
+                    return
+                }
+                
+                const namaBunga = document.getElementById('bungaDijual').options[document.getElementById('bungaDijual').selectedIndex].text.split(' (')[0]
+                
+                let berhasil
+                
+                if (id) {
+                    // Untuk edit penjualan, kita perlu idBunga lama
+                    const idBungaLama = document.getElementById('penjualanId').getAttribute('data-idbungalama')
+                    berhasil = await editPenjualan(id, idBungaLama, idBunga, namaBunga, jumlah, totalHarga, tanggal)
+                } else {
+                    // Tambah penjualan baru
+                    berhasil = await tambahPenjualan(idBunga, namaBunga, jumlah, totalHarga, tanggal)
+                }
+                
+                if (berhasil) {
+                    // Reset form
+                    document.getElementById('penjualanForm').reset()
+                    document.getElementById('penjualanId').value = ''
+                    document.getElementById('totalHarga').value = ''
+                    document.getElementById('formPenjualanTitle').textContent = 'Tambah Penjualan Baru'
+                    document.getElementById('batalEditPenjualan').style.display = 'none'
+                    
+                    // Muat ulang data
+                    muatDanTampilkanBunga()
+                    muatDanTampilkanPenjualan()
+                } else {
+                    alert('Terjadi kesalahan saat menyimpan data.')
+                }
+            })
+            
+            // Event listener untuk batal edit penjualan
+            document.getElementById('batalEditPenjualan').addEventListener('click', function() {
+                document.getElementById('penjualanForm').reset()
+                document.getElementById('penjualanId').value = ''
+                document.getElementById('totalHarga').value = ''
+                document.getElementById('formPenjualanTitle').textContent = 'Tambah Penjualan Baru'
+                this.style.display = 'none'
+            })
+            
+            // Event listener untuk perubahan dropdown bunga dan jumlah di form penjualan
+            document.getElementById('bungaDijual').addEventListener('change', hitungTotalHarga)
+            document.getElementById('jumlahDijual').addEventListener('input', hitungTotalHarga)
+            
+            // Event delegation untuk tombol edit dan hapus bunga
+            document.getElementById('daftarBunga').addEventListener('click', function(e) {
+                // Tombol edit bunga
+                if (e.target.closest('.edit-bunga')) {
+                    const btn = e.target.closest('.edit-bunga')
+                    document.getElementById('bungaId').value = btn.getAttribute('data-id')
+                    document.getElementById('namaBunga').value = btn.getAttribute('data-nama')
+                    document.getElementById('hargaBunga').value = btn.getAttribute('data-harga')
+                    document.getElementById('stokBunga').value = btn.getAttribute('data-stok')
+                    document.getElementById('formBungaTitle').textContent = 'Edit Bunga'
+                    document.getElementById('batalEditBunga').style.display = 'block'
+                }
+                
+                // Tombol hapus bunga
+                if (e.target.closest('.hapus-bunga')) {
+                    const btn = e.target.closest('.hapus-bunga')
+                    const id = btn.getAttribute('data-id')
+                    const nama = btn.getAttribute('data-nama')
+                    
+                    document.getElementById('confirmDelete').setAttribute('data-type', 'bunga')
+                    document.getElementById('confirmDelete').setAttribute('data-id', id)
+                    document.getElementById('confirmDelete').setAttribute('data-extra', '')
+                    
+                    const modal = new bootstrap.Modal(document.getElementById('hapusModal'))
+                    modal.show()
+                    
+                    document.querySelector('#hapusModal .modal-body p').textContent = `Apakah Anda yakin ingin menghapus bunga "${nama}"?`
+                }
+            })
+            
+            // Event delegation untuk tombol edit dan hapus penjualan
+            document.getElementById('daftarPenjualan').addEventListener('click', function(e) {
+                // Tombol edit penjualan
+                if (e.target.closest('.edit-penjualan')) {
+                    const btn = e.target.closest('.edit-penjualan')
+                    document.getElementById('penjualanId').value = btn.getAttribute('data-id')
+                    document.getElementById('penjualanId').setAttribute('data-idbungalama', btn.getAttribute('data-idbunga'))
+                    document.getElementById('bungaDijual').value = btn.getAttribute('data-idbunga')
+                    document.getElementById('jumlahDijual').value = btn.getAttribute('data-jumlah')
+                    document.getElementById('totalHarga').value = btn.getAttribute('data-total')
+                    document.getElementById('tanggalPenjualan').value = btn.getAttribute('data-tanggal')
+                    document.getElementById('formPenjualanTitle').textContent = 'Edit Penjualan'
+                    document.getElementById('batalEditPenjualan').style.display = 'block'
+                }
+                
+                // Tombol hapus penjualan
+                if (e.target.closest('.hapus-penjualan')) {
+                    const btn = e.target.closest('.hapus-penjualan')
+                    const id = btn.getAttribute('data-id')
+                    const idBunga = btn.getAttribute('data-idbunga')
+                    const jumlah = btn.getAttribute('data-jumlah')
+     const namaBunga = btn.getAttribute('data-bunga')
+                    
+                    document.getElementById('confirmDelete').setAttribute('data-type', 'penjualan')
+                    document.getElementById('confirmDelete').setAttribute('data-id', id)
+                    document.getElementById('confirmDelete').setAttribute('data-extra', `${idBunga},${jumlah}`)
+                    
+                    const modal = new bootstrap.Modal(document.getElementById('hapusModal'))
+                    modal.show()
+                    
+                    document.querySelector('#hapusModal .modal-body p').textContent = `Apakah Anda yakin ingin menghapus penjualan "${namaBunga}"?`
+                }
+            })
+            
+            // Event listener untuk tombol hapus di modal
+            document.getElementById('confirmDelete').addEventListener('click', async function() {
+                const type = this.getAttribute('data-type')
+                const id = this.getAttribute('data-id')
+                const extra = this.getAttribute('data-extra')
+                
+                let berhasil = false
+                
+                if (type === 'bunga') {
+                    berhasil = await hapusBunga(id)
+                    if (berhasil) {
+                        muatDanTampilkanBunga()
+                    }
+                } else if (type === 'penjualan') {
+                    const [idBunga, jumlah] = extra.split(',')
+                    berhasil = await hapusPenjualan(id, idBunga, jumlah)
+                    if (berhasil) {
+                        muatDanTampilkanBunga()
+                        muatDanTampilkanPenjualan()
+                    }
+                }
+                
+                if (berhasil) {
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('hapusModal'))
+                    modal.hide()
+                } else {
+                    alert('Terjadi kesalahan saat menghapus data.')
+                }
+            })
+        })
+    </script>
+</body>
+</html>
+
+
